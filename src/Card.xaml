@@ -1,0 +1,72 @@
+﻿<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="424" Height="276" TextElement.FontFamily="Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI" TextOptions.TextFormattingMode="Ideal" TextElement.Foreground="#1D1D20">
+<Grid.Resources>
+ <ControlTemplate x:Key="round" TargetType="Button"><Border x:Name="surface" Background="{TemplateBinding Background}" CornerRadius="24"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="surface" Property="Opacity" Value=".79"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="surface" Property="Opacity" Value=".6"/></Trigger></ControlTemplate.Triggers></ControlTemplate>
+ <Style TargetType="Button"><Setter Property="Template" Value="{StaticResource round}"/><Setter Property="Cursor" Value="Hand"/></Style>
+
+</Grid.Resources>
+<Border Margin="25" CornerRadius="27" Background="#121828"><Border.Effect><DropShadowEffect ShadowDepth="5" BlurRadius="22" Opacity=".17" Color="#10182C"/></Border.Effect></Border>
+<Border Name="panel" Margin="24" CornerRadius="28" BorderBrush="#F0FFFFFF" BorderThickness="1">
+
+</Border>
+<Grid Margin="24">
+<StackPanel>
+<Grid Height="46">
+<TextBlock Name="title" HorizontalAlignment="Left" Margin="24,8,0,0" VerticalAlignment="Center" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="216" Foreground="#151821"/>
+<StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,8,18,0">
+<Ellipse Name="dot" Width="6" Height="6" Fill="#28B76B" Margin="0,1,6,0"/>
+<TextBlock Name="state" Foreground="#646B79" FontSize="12" VerticalAlignment="Center" Margin="0,0,14,0"/>
+<Button Name="close" Background="#0D142238" Width="25" Height="25" ToolTip="收起"><Path Name="cross" Stroke="#737987" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M0 0L8 8 M8 0L0 8"/></Button>
+</StackPanel>
+</Grid>
+<Grid Height="124" Margin="8,0,26,0">
+<Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="162"/></Grid.ColumnDefinitions>
+<Ellipse Width="81" Height="6" Margin="0,0,2,8" VerticalAlignment="Bottom" Fill="#44637594"><Ellipse.Effect><BlurEffect Radius="8"/></Ellipse.Effect></Ellipse>
+<Image Name="photo" Stretch="Uniform" Width="150" Height="166" Margin="0,-28,0,-14" RenderOptions.BitmapScalingMode="HighQuality"/>
+<StackPanel Name="levels" Grid.Column="1" VerticalAlignment="Center" ToolTip="蓝牙广播估算值，按 10% 分档。闪电表示正在充电。">
+<Grid Height="37" Width="162">
+<Grid Width="23" Height="23" HorizontalAlignment="Left"><Viewbox><Grid Width="29" Height="29">
+<Ellipse Name="track0" Stroke="#DFE5EC" StrokeThickness="2.8" Margin="1.5"/>
+<Path Name="fill0" StrokeThickness="2.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+<Path Name="charge0" Visibility="Collapsed" Data="M16.5 6 L9 16 H13.5 L12 23 L20 12.5 H15.5Z"/>
+</Grid></Viewbox></Grid>
+<TextBlock Name="label0" Text="左耳" VerticalAlignment="Center" Margin="34,0,0,0" Foreground="#4D5565" FontSize="14"/>
+<TextBlock Name="pct0" VerticalAlignment="Center" HorizontalAlignment="Right" FontSize="16" Typography.NumeralAlignment="Tabular" FontWeight="SemiBold" Foreground="#181F2E" Text="—"/>
+</Grid>
+<Grid Height="37" Width="162"><Border Name="line1" Height=".65" VerticalAlignment="Top" Background="#180F2542" Margin="34,0,0,0"/>
+<Grid Width="23" Height="23" HorizontalAlignment="Left"><Viewbox><Grid Width="29" Height="29">
+<Ellipse Name="track1" Stroke="#DFE5EC" StrokeThickness="2.8" Margin="1.5"/>
+<Path Name="fill1" StrokeThickness="2.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+<Path Name="charge1" Visibility="Collapsed" Data="M16.5 6 L9 16 H13.5 L12 23 L20 12.5 H15.5Z"/>
+</Grid></Viewbox></Grid>
+<TextBlock Name="label1" Text="右耳" VerticalAlignment="Center" Margin="34,0,0,0" Foreground="#4D5565" FontSize="14"/>
+<TextBlock Name="pct1" VerticalAlignment="Center" HorizontalAlignment="Right" FontSize="16" Typography.NumeralAlignment="Tabular" FontWeight="SemiBold" Foreground="#181F2E" Text="—"/>
+</Grid>
+<Grid Height="37" Width="162"><Border Name="line2" Height=".65" VerticalAlignment="Top" Background="#180F2542" Margin="34,0,0,0"/>
+<Grid Width="23" Height="23" HorizontalAlignment="Left"><Viewbox><Grid Width="29" Height="29">
+<Ellipse Name="track2" Stroke="#DFE5EC" StrokeThickness="2.8" Margin="1.5"/>
+<Path Name="fill2" StrokeThickness="2.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+<Path Name="charge2" Visibility="Collapsed" Data="M16.5 6 L9 16 H13.5 L12 23 L20 12.5 H15.5Z"/>
+</Grid></Viewbox></Grid>
+<TextBlock Name="label2" Text="充电盒" VerticalAlignment="Center" Margin="34,0,0,0" Foreground="#4D5565" FontSize="14"/>
+<TextBlock Name="pct2" VerticalAlignment="Center" HorizontalAlignment="Right" FontSize="16" Typography.NumeralAlignment="Tabular" FontWeight="SemiBold" Foreground="#181F2E" Text="—"/>
+</Grid>
+</StackPanel>
+</Grid>
+<Button Name="connect" Height="40" Margin="18,3,18,0" Foreground="White" FontSize="15" FontWeight="SemiBold" Content="连接" RenderTransformOrigin=".5,.5">
+<Button.Template>
+<ControlTemplate TargetType="Button">
+<Grid Background="Transparent"><Grid Name="fluid" Width="340" Height="40" RenderTransformOrigin=".5,.5">
+<Border Margin="2,2,2,1" CornerRadius="19" Background="#180070EB"><Border.Effect><DropShadowEffect ShadowDepth="2" BlurRadius="7" Color="#1B4274" Opacity=".22"/></Border.Effect></Border>
+<Image Name="lens" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality" />
+<Image Name="arcs" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality"/>
+<Border Name="halo" CornerRadius="20" Opacity="0"/>
+<Border Name="sheen" CornerRadius="20" Opacity="0"/>
+<Border Name="edgeLight" CornerRadius="20" BorderThickness="1.35" Opacity="0"/>
+<Border Name="ripple" CornerRadius="20" Opacity="0"/>
+</Grid><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+</Grid>
+</ControlTemplate>
+</Button.Template>
+</Button>
+</StackPanel>
+</Grid></Grid>
