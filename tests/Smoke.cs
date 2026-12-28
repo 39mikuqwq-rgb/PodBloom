@@ -7,6 +7,40 @@ using System.Windows.Media.Imaging;
 using System.Threading.Tasks;
 partial class Bloom
 {
+    static void UpdateTest()
+    {
+        var data = File.ReadAllBytes(exe);
+        var asset = new Asset { size = data.Length, version = localVersion };
+        using (var sha = System.Security.Cryptography.SHA256.Create()) asset.digest =
+            "sha256:" + BitConverter.ToString(sha.ComputeHash(data)).Replace("-", "");
+        var release = new ReleaseInfo { tag_name = "v1.2.0", assets = new[] { asset } };
+        asset.name = "PodBloom.exe";
+        asset.browser_download_url = "https://github.com/" + repo + "/releases/download/v1.2.0/PodBloom.exe";
+        var serializer = new System.Web.Script.Serialization.JavaScriptSerializer();
+        var json = serializer.Serialize(release);
+        if (ParseRelease(json, new Version(1, 2, 0, 0)) != null || ParseRelease(json, new Version(1, 1, 0, 0)) == null ||
+            ParseRelease(json, new Version(1, 10, 0, 0)) != null)
+            throw new Exception("version");
+        try
+        {
+            ParseRelease(json.Replace("github.com", "example.org"), new Version(1, 0));
+            throw new Exception("host");
+        }
+        catch (InvalidDataException)
+        {
+        }
+        data[0] ^= 1;
+        try
+        {
+            Verify(data, asset);
+            throw new Exception("digest");
+        }
+        catch (InvalidDataException)
+        {
+        }
+        data[0] ^= 1;
+        Install(data, asset);
+    }
     public async void WindowTest()
     {
         try

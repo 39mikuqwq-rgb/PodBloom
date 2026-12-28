@@ -16,7 +16,7 @@ using Windows.Storage.Streams;
 using Microsoft.Win32;
 using F = System.Windows.Forms;
 [assembly:System.Reflection.AssemblyTitle("PodBloom")]
-[assembly:System.Reflection.AssemblyVersion("1.1.0.0")]
+[assembly:System.Reflection.AssemblyVersion("1.2.0.0")]
 [assembly:System.Reflection.AssemblyProduct("PodBloom")]
 enum LidEvent
 {
@@ -907,14 +907,12 @@ partial class Bloom : Window
             appearance.DropDownItems.Add(option);
         }
         menu.Items.Add(appearance);
+        SetupUpdates(menu);
         menu.Items.Add("退出", null,
                        (s, e) =>
                        {
-                           quit = true;
-                           if (scan != null)
-                               scan.Stop();
-                           tray.Dispose();
-                           Application.Current.Shutdown();
+                           if (!installing)
+                               ExitApp();
                        });
         Scan();
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
@@ -949,7 +947,24 @@ partial class Bloom : Window
         {
 
             var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            Bloom prepared = null;
+            if (args.Length == 2 && args[0] == "/updated")
+            {
+                prepared = new Bloom();
+                if (!FinishUpdate(args[1]))
+                    return;
+                updated = true;
 #if TESTS
+                File.WriteAllText(exe + ".result", "PASS");
+                return;
+#endif
+            }
+#if TESTS
+            if (args.Contains("/updatetest"))
+            {
+                UpdateTest();
+                return;
+            }
             if (args.Contains("/windowtest"))
             {
                 var test = new Bloom();
@@ -963,12 +978,23 @@ partial class Bloom : Window
                 return;
             }
 #endif
+            if (updated)
+            {
+                for (int i = 0; i < 100; i++)
+                {
+                    Thread.Sleep(100);
+                    EventWaitHandle probe;
+                    if (!EventWaitHandle.TryOpenExisting(@"Local\PodBloom.UI.1", out probe))
+                        break;
+                    probe.Dispose();
+                }
+            }
             bool first;
             using (var wake = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\PodBloom.UI.1", out first))
             {
                 if (!first)
                     return;
-                var w = new Bloom();
+                var w = prepared ?? new Bloom();
                 w.Start();
                 app.Run();
                 GC.KeepAlive(w);
