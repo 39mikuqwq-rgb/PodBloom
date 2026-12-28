@@ -15,7 +15,8 @@ if ($Test) {
     $name = 'PodBloom.Tests.exe'
     $sources += @('/define:TESTS','tests\Smoke.cs')
 }
-& "$f\csc.exe" /nologo /target:winexe /platform:x64 "/out:dist\$name" /resource:assets\pro.png,pro /resource:src\Card.xaml,card /win32icon:assets\pod.ico /optimize+ $refs $sources
+$images = Get-ChildItem assets\*.png | ForEach-Object { "/resource:assets\$($_.Name),$($_.BaseName)" }
+& "$f\csc.exe" /nologo /target:winexe /platform:x64 "/out:dist\$name"  $images /resource:src\Card.xaml,card /win32icon:assets\pod.ico /optimize+ $refs $sources
 if ($LASTEXITCODE -ne 0) { throw "Compilation failed" }
 if ($Test) {
     Push-Location dist

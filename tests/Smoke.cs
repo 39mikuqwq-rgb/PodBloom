@@ -112,6 +112,19 @@ partial class Bloom
             await Task.Delay(400);
             if (!IsVisible || leaving)
                 throw new Exception("fast reopen");
+            paired.Add(new Pods { model = 0x14, id = "test", name = "AirPods Pro 2" });
+            b[3] = 0x14;
+            b[8] = 0x59;
+            Packet(b, -40);
+            b[8] = 0x52;
+            Packet(b, -40);
+            if (shownArt != "pro2" || device.model != 20)
+                throw new Exception("model switch");
+            b[3] = 39;
+            b[8] = 0x59;
+            Packet(b, -40);
+            if (leaving || shownArt != "pro2")
+                throw new Exception("unrelated close");
             File.WriteAllText("windowcheck.txt", "PASS");
         }
         catch (Exception e)
@@ -122,6 +135,16 @@ partial class Bloom
     }
     public void Test()
     {
+        var codes = new[] { 2, 15, 19, 25, 27, 54, 14, 20, 36, 10, 31, 45, 39 };
+        var keys = "pods12 pods12 pods3 pods4 pods4 pods5 pro1 pro2 pro2 max1 max1 max2 pro".Split(' ');
+        for (int k = 0; k < codes.Length; k++)
+        {
+            SelectPods(new Pods { model = codes[k], id = "", name = "AirPods Pro 3" });
+            if (shownArt != keys[k] || Find<Image>("photo").Source == null)
+                throw new Exception("image " + codes[k]);
+        }
+        if (Pods.Art(255, "AirPods 5") != null)
+            throw new Exception("unknown PID");
         title.Text = "AirPods Pro 3";
         File.WriteAllText("check.txt", "");
         var l = new Lid();

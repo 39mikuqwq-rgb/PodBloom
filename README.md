@@ -4,7 +4,7 @@
 
 **打开 AirPods 充电盒，在 Windows 上看电量、点一下连接。**
 
-Windows 11 x64　·　AirPods Pro 3 实机验证　·　中文界面　·　单文件运行
+v1.1.0　·　Windows 11 x64　·　自动匹配型号图片　·　单文件运行
 
 [下载 Windows 版](https://github.com/39mikuqwq-rgb/PodBloom/releases/latest/download/PodBloom.exe)　 · 　[所有版本](https://github.com/39mikuqwq-rgb/PodBloom/releases)　 · 　[使用说明](#快速开始)
 
@@ -14,9 +14,23 @@ Windows 11 x64　·　AirPods Pro 3 实机验证　·　中文界面　·　单�
 
 PodBloom 平时只在系统托盘里运行。充电盒靠近电脑开盖时，桌面右下角会出现一张卡片。点一下「连接」即可请求 Windows 连接已配对的耳机。连接成功后按钮收起，合盖时卡片自动消失。
 
+## 这次开盖的是哪一副？
+
+从 **v1.1.0** 开始，PodBloom 会对照 Windows 已配对设备的蓝牙产品编号和附近的开盖广播，显示对应型号的图片。即使改过耳机名称，也能按编号识别。图片内置在程序中，离线可用。
+
+<table>
+<tr><td align="center"><img src="assets/pods12.png" height="90" alt="AirPods 1 / 2"><br>AirPods 1 / 2</td><td align="center"><img src="assets/pods3.png" height="90" alt="AirPods 3"><br>AirPods 3</td><td align="center"><img src="assets/pods4.png" height="90" alt="AirPods 4 / ANC"><br>AirPods 4 / ANC</td></tr>
+<tr><td align="center"><img src="assets/pods5.png" height="90" alt="AirPods 5"><br>AirPods 5</td><td align="center"><img src="assets/pro1.png" height="90" alt="AirPods Pro 1"><br>AirPods Pro 1</td><td align="center"><img src="assets/pro2.png" height="90" alt="AirPods Pro 2"><br>AirPods Pro 2</td></tr>
+<tr><td align="center"><img src="assets/pro.png" height="90" alt="AirPods Pro 3"><br>AirPods Pro 3</td><td align="center"><img src="assets/max1.png" height="90" alt="AirPods Max 1"><br>AirPods Max 1</td><td align="center"><img src="assets/max2.png" height="90" alt="AirPods Max 2"><br>AirPods Max 2</td></tr>
+</table>
+
+- **有充电盒的机型**　不同型号分别跟踪开合盖状态。例如，先打开 Pro 3 再打开 Pro 2，卡片会切换到 Pro 2。此时合上 Pro 3 的盒盖不会关闭 Pro 2 的卡片。
+- **AirPods Max**　没有开盖事件。配对后右键点击托盘图标，选择「查看 AirPods Max」，再选择耳机。
+- **图片范围**　部分外观相同的版本共用产品图，图片不区分配色。未收录的编号不会触发弹窗。
+
 ## 快速开始
 
-1. 在 Windows **设置 → 蓝牙和设备** 中配对 AirPods。耳机名称中请保留 `AirPods`。
+1. 在 Windows **设置 → 蓝牙和设备** 中配对 AirPods。
 2. 下载 `PodBloom.exe`，放到固定文件夹并双击。程序启动时不会显示主窗口，可在任务栏的隐藏图标中找到它。
 3. 把耳机放回充电盒，合盖几秒，再靠近电脑打开盒盖。
 4. 想让它随电脑启动，在托盘菜单勾选 **登录时启动**。在 **外观** 中选择跟随系统、浅色或深色。
@@ -35,7 +49,7 @@ PodBloom 平时只在系统托盘里运行。充电盒靠近电脑开盖时，�
 
 ## 兼容性与排查
 
-已在 Windows 11 x64 和 AirPods Pro 3 上验证。电脑需要支持低功耗蓝牙扫描和经典蓝牙音频。其他型号、固件和蓝牙适配器的表现可能不同。
+AirPods Pro 3 已在 Windows 11 x64 上实机验证。图片匹配测试覆盖 13 个蓝牙产品编号，其他机型仅通过模拟测试。电脑需要支持低功耗蓝牙扫描和经典蓝牙音频。实际表现可能受耳机固件和蓝牙适配器影响。
 
 | 遇到的问题 | 建议 |
 | --- | --- |
@@ -61,7 +75,7 @@ PodBloom 平时只在系统托盘里运行。充电盒靠近电脑开盖时，�
 
 ## 项目说明
 
-PodBloom 是独立开发的 Windows 工具，与 Apple 无隶属关系。AirPods 是 Apple 的商标，产品图来自 [Apple 官网](https://www.apple.com.cn/shop/buy-airpods/airpods-pro-3)，相关权利归原权利人所有。
+PodBloom 是独立开发的 Windows 工具，与 Apple 无隶属关系。AirPods 是 Apple 的商标，产品图来自 [Apple 机型指南](https://support.apple.com/zh-cn/guide/airpods/dev1ffaae000/27/web/27) 和 [AirPods Pro 3 产品页](https://www.apple.com.cn/shop/buy-airpods/airpods-pro-3)，相关权利归原权利人所有。
 
 实现参考了 [LibrePods 的蓝牙广播解析](https://github.com/librepods-org/librepods/blob/main/linux/ble/blemanager.cpp)、[Windows 蓝牙音频连接示例](https://github.com/chrispoulter/bluetooth-audio-switch)、[Apple 的 Liquid Glass 设计介绍](https://developer.apple.com/videos/play/wwdc2025/219/) 和 [Kube 的折射效果说明](https://kube.io/blog/liquid-glass-css-svg/)。
 

@@ -16,7 +16,7 @@ using Windows.Storage.Streams;
 using Microsoft.Win32;
 using F = System.Windows.Forms;
 [assembly:System.Reflection.AssemblyTitle("PodBloom")]
-[assembly:System.Reflection.AssemblyVersion("1.0.0.0")]
+[assembly:System.Reflection.AssemblyVersion("1.1.0.0")]
 [assembly:System.Reflection.AssemblyProduct("PodBloom")]
 enum LidEvent
 {
@@ -59,7 +59,40 @@ partial class Bloom : Window
     F.NotifyIcon tray;
     Pods device;
     BluetoothLEAdvertisementWatcher scan;
-    Lid lid = new Lid();
+    System.Collections.Generic.Dictionary<int, Lid> lids = new System.Collections.Generic.Dictionary<int, Lid>();
+    System.Collections.Generic.List<Pods> paired = new System.Collections.Generic.List<Pods>();
+    string shownArt;
+    void SelectPods(Pods d)
+    {
+        var key = Pods.Art(d.model, d.name);
+        if (key == null)
+            return;
+        if (device == null || d.id != device.id || d.model != device.model)
+            Battery(null);
+        device = d;
+        title.Text = d.name;
+        if (key == shownArt)
+            return;
+        var photo = Find<Image>("photo");
+        var img = new BitmapImage();
+        using (var stream = GetType().Assembly.GetManifestResourceStream(key))
+        {
+            img.BeginInit();
+            img.CacheOption = BitmapCacheOption.OnLoad;
+            img.DecodePixelWidth = 360;
+            img.StreamSource = stream;
+            img.EndInit();
+            img.Freeze();
+        }
+        photo.Source = img;
+        photo.Height = key == "pro" ? 166 : 106;
+        photo.Margin = key == "pro" ? new Thickness(0, -28, 0, -14) : new Thickness(0, -3, 0, 3);
+        shownArt = key;
+        Find<TextBlock>("label0").Text = d.Max ? "耳机" : "左耳";
+        for (int j = 1; j <= 2; j++)
+            ((FrameworkElement)Find<TextBlock>("label" + j).Parent).Visibility =
+                d.Max ? Visibility.Collapsed : Visibility.Visible;
+    }
     DateTime hide, refresh, retry;
     bool online, busy, failed, quit;
     const string runKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -84,13 +117,6 @@ partial class Bloom : Window
         using (var stream = GetType().Assembly.GetManifestResourceStream("card")) card =
             (Grid)System.Windows.Markup.XamlReader.Load(stream);
         Content = card;
-        var img = new BitmapImage();
-        img.BeginInit();
-        img.CacheOption = BitmapCacheOption.OnLoad;
-        img.StreamSource = GetType().Assembly.GetManifestResourceStream("pro");
-        img.EndInit();
-        img.Freeze();
-        Find<Image>("photo").Source = img;
         title = Find<TextBlock>("title");
         state = Find<TextBlock>("state");
         connect = Find<Button>("connect");
@@ -563,12 +589,16 @@ partial class Bloom : Window
     void UpdateDevice()
     {
 #if TESTS
-        device = new Pods { model = 39, id = "", name = "AirPods Pro 3" };
+        paired.Clear();
+        paired.Add(new Pods { model = 39, id = "", name = "AirPods Pro 3" });
 #else
-        var all = Pods.Find();
-        device = all.FirstOrDefault(d => d.model == 39) ?? all.FirstOrDefault();
+        paired = Pods.Find().ToList();
 #endif
-        title.Text = device == null ? "AirPods" : device.name;
+        var current = paired.FirstOrDefault(d => device != null && d.id == device.id) ?? paired.FirstOrDefault();
+        if (current != null)
+            SelectPods(current);
+        else
+            device = null;
 
         refresh = DateTime.UtcNow.AddSeconds(30);
         Status();
@@ -684,8 +714,6 @@ partial class Bloom : Window
     void Pop()
     {
         ApplyTheme();
-        if (!busy)
-            UpdateDevice();
         failed = false;
         Status();
         hide = DateTime.UtcNow.AddSeconds(14);
@@ -741,17 +769,35 @@ partial class Bloom : Window
     }
     void Packet(byte[] bytes, int level)
     {
-        if (device == null || bytes.Length < 10 || bytes[3] != device.model || bytes[4] != 32 || level < -76)
+        if (bytes.Length < 27 || bytes[0] != 7 || bytes[1] != 25 || bytes[2] != 1 || bytes[4] != 32 || level < -76)
             return;
-        if (bytes[2] == 1 && bytes.Length >= 27)
+        int code = bytes[3];
+        var matched = paired.FirstOrDefault(d => d.model == code);
+        if (matched == null)
+            return;
+        if (matched.Max)
         {
-            Battery(bytes);
+            if (device != null && device.model == code)
+            {
+                var b = (byte[])bytes.Clone();
+                b[5] = 32;
+                Battery(b);
+            }
+            return;
         }
-        var change = lid.Accept(bytes, device.model, level, DateTime.UtcNow);
+        if (!lids.ContainsKey(code))
+            lids[code] = new Lid();
+        var change = lids[code].Accept(bytes, code, level, DateTime.UtcNow);
+        if (change == LidEvent.Open && !busy && !held)
+        {
+            SelectPods(matched);
+            Pop();
+        }
+        if (device == null || device.model != code)
+            return;
+        Battery(bytes);
         if (change == LidEvent.Close && IsVisible)
             Dismiss();
-        if (change == LidEvent.Open && (!IsVisible || leaving))
-            Pop();
     }
     void Received(BluetoothLEAdvertisementWatcher sender, BluetoothLEAdvertisementReceivedEventArgs e)
     {
@@ -809,6 +855,26 @@ partial class Bloom : Window
         {
             if (e.Button == F.MouseButtons.Left)
                 menu.Show(F.Cursor.Position);
+        };
+        var maxMenu = new F.ToolStripMenuItem("查看 AirPods Max");
+        menu.Items.Add(maxMenu);
+        menu.Opening += (s, e) =>
+        {
+            maxMenu.DropDownItems.Clear();
+            foreach (var d in paired.Where(p => p.Max))
+            {
+                var choice = d;
+                maxMenu.DropDownItems.Add(choice.name, null,
+                                          (a, b) =>
+                                          {
+                                              if (!busy)
+                                              {
+                                                  SelectPods(choice);
+                                                  Pop();
+                                              }
+                                          });
+            }
+            maxMenu.Visible = maxMenu.DropDownItems.Count > 0;
         };
         menu.Items.Add("蓝牙设置", null, (s, e) => Settings());
         var startup = new F.ToolStripMenuItem("登录时启动");

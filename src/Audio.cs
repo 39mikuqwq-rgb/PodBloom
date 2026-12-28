@@ -89,6 +89,41 @@ class Pods
         return code;
     }
     public int model;
+    public bool Max
+    {
+        get {
+            return model == 0x0a || model == 0x1f || model == 0x2d;
+        }
+    }
+    public static string Art(int code, string title)
+    {
+        switch (code)
+        {
+        case 0x02:
+        case 0x0f:
+            return "pods12";
+        case 0x13:
+            return "pods3";
+        case 0x19:
+        case 0x1b:
+            return "pods4";
+        case 0x36:
+            return "pods5";
+        case 0x0e:
+            return "pro1";
+        case 0x14:
+        case 0x24:
+            return "pro2";
+        case 0x27:
+            return "pro";
+        case 0x0a:
+        case 0x1f:
+            return "max1";
+        case 0x2d:
+            return "max2";
+        }
+        return null;
+    }
     public static List<Pods> Find()
     {
         var list = new List<Pods>();
@@ -106,7 +141,7 @@ class Pods
                 if (path.Contains("BTHHFENUM"))
                     related[p.GetValue(prefix + "41", "").ToString()] = "{0.0.0.00000000}." + key;
                 var match = Regex.Match(path, @"(?i)BTHENUM\\\{0000110B-.*VID&0001004C_PID&20([0-9A-F]{2})");
-                if (!match.Success || title.IndexOf("AirPods", StringComparison.OrdinalIgnoreCase) < 0)
+                if (!match.Success || Art(Convert.ToInt32(match.Groups[1].Value, 16), title) == null)
                     continue;
                 var d = new Pods { hfp = p.GetValue(prefix + "41", "").ToString(), id = "{0.0.0.00000000}." + key,
                                    name = Regex.Replace(title, @"\s*-\s*Find My$", ""),
